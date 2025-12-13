@@ -163,6 +163,7 @@ int vi_dev_init() {
 	ret = RK_MPI_VI_GetDevAttr(devId, &stDevAttr);
 	if (ret == RK_ERR_VI_NOT_CONFIG) {
 		// 0-1.config dev
+		//stDevAttr.enHdrMode = VI_MODE_ISP_HDR2;
 		ret = RK_MPI_VI_SetDevAttr(devId, &stDevAttr);
 		if (ret != RK_SUCCESS) {
 			printf("RK_MPI_VI_SetDevAttr %x\n", ret);
@@ -271,6 +272,8 @@ RK_S32 SIMPLE_COMM_ISP_Init(RK_S32 CamId, rk_aiq_working_mode_t WDRMode, RK_BOOL
 
 	printf("ID: %d, sensor_name is %s, iqfiles is %s\n", CamId,
 	       aiq_static_info.sensor_info.sensor_name, iq_file_dir);
+	
+	rk_aiq_uapi2_sysctl_preInit_scene(aiq_static_info.sensor_info.sensor_name, "hdr", "day");
 
 	aiq_ctx =
 	    rk_aiq_uapi2_sysctl_init(aiq_static_info.sensor_info.sensor_name, iq_file_dir,
@@ -417,7 +420,8 @@ int main(int argc, char *argv[]) {
 	if (iq_dir) {
 #ifdef RKAIQ
 		printf("ISP IQ file path: %s\n\n", iq_dir);
-		SIMPLE_COMM_ISP_Init(0, RK_AIQ_WORKING_MODE_NORMAL, 0, iq_dir);
+		//SIMPLE_COMM_ISP_Init(0, RK_AIQ_WORKING_MODE_NORMAL, 0, iq_dir);
+		SIMPLE_COMM_ISP_Init(0, RK_AIQ_WORKING_MODE_ISP_HDR2, 0, iq_dir);
 		SIMPLE_COMM_ISP_Run(0);
 #endif
 	}

@@ -266,25 +266,13 @@
 /*****************************PINCTRL********************************/
 // SPI
 &spi0 {
+	status = "okay";
 	pinctrl-0 = <&spi0m0_clk &spi0m0_miso &spi0m0_mosi &spi0m0_cs0>;
-	#address-cells = <1>;
-	#size-cells = <0>;
-	spidev@0 {
-	compatible = "rockchip,spidev";
-		spi-max-frequency = <50000000>;
+	spi-slave;
+	slave {
+		compatible="rockchip,spidev";
 		reg = <0>;
-	};
-
-	fbtft@0 {
-		compatible = "sitronix,st7789v";
-		reg = <0>;
-		spi-max-frequency = <20000000>;
-		fps = <30>;
-		buswidth = <8>;
-		debug = <0x7>;
-		led-gpios = <&gpio2 RK_PB0 GPIO_ACTIVE_HIGH>;//BL
-		dc-gpios = <&gpio2 RK_PB1 GPIO_ACTIVE_HIGH>;//DC
-		reset-gpios = <&gpio1 RK_PC3 GPIO_ACTIVE_LOW>;//RES
+		id = <0>;
 	};
 };
 // I2C

@@ -7,6 +7,7 @@
 #include <string.h>
 #include <sys/poll.h>
 #include <unistd.h>
+#include <sys/file.h>
 
 #include "rk_debug.h"
 #include "rk_defines.h"
@@ -30,7 +31,7 @@
 static RK_S32 g_s32FrameCnt = -1;
 static bool quit = false;
 FILE *file = NULL;
-static RK_CHAR *g_pOutPath = "/tmp/";
+static RK_CHAR *g_pOutPath = "/";
 
 static void sigterm_handler(int sig) {
 	fprintf(stderr, "signal %d\n", sig);
@@ -48,15 +49,24 @@ static void *GetMediaBuffer0(void *arg) {
 	printf("========%s========\n", __func__);
 	void *pData = RK_NULL;
 	int s32Ret;
-	static RK_U32 jpeg_id = 0;
 	char jpeg_path[128];
-
+	int cnt;
 	VENC_STREAM_S stFrame;
 	stFrame.pstPack = malloc(sizeof(VENC_PACK_S));
+        	
+	FILE *id_fp = fopen("/jpeg_id", "r+");
+	RK_U32 jpeg_id = 0;
+	if (id_fp) {
+	    flock(fileno(id_fp), LOCK_SH);          /* 共享锁读 */
+	    fscanf(id_fp, "%u", &jpeg_id);
+	    flock(fileno(id_fp), LOCK_UN);
+	    fclose(id_fp);
+	}
 
 	while (!quit) {
+
 		memset(jpeg_path, 0, sizeof(jpeg_path));
-		sprintf(jpeg_path, "%s/test_jpeg%d.jpeg", g_pOutPath, jpeg_id);
+		sprintf(jpeg_path, "%s/test_jpeg%u.jpeg", g_pOutPath, jpeg_id);
 		file = fopen(jpeg_path, "w");
 
 		s32Ret = RK_MPI_VENC_GetStream(0, &stFrame, 500);
@@ -76,8 +86,23 @@ static void *GetMediaBuffer0(void *arg) {
 			if (s32Ret != RK_SUCCESS) {
 				RK_LOGE("RK_MPI_VENC_ReleaseStream fail %x", s32Ret);
 			}
-			jpeg_id++;
+			//jpeg_id++;
 		}
+		cnt++;
+		if ( cnt < 3 )
+			continue;
+
+		
+		id_fp = fopen("/jpeg_id", "w");
+            	if (id_fp) {
+            	    flock(fileno(id_fp), LOCK_EX);      /* 独占锁写 */
+            	    fprintf(id_fp, "%u\n", jpeg_id + 1);
+            	    flock(fileno(id_fp), LOCK_UN);
+            	    fclose(id_fp);
+            	} else {
+            	    RK_LOGE("open /jpeg_id for write fail: %s", strerror(errno));
+            	}
+		quit = true;
 	}
 	free(stFrame.pstPack);
 	return NULL;
@@ -276,23 +301,23 @@ int main(int argc, char *argv[]) {
 	RK_MPI_VENC_SetJpegParam(0, &stJpegParam);
 
 	while (!quit) {
-		fgets(cmd, sizeof(cmd), stdin);
-		printf("#Input cmd:%s\n", cmd);
-		if (strstr(cmd, "quit")) {
-			printf("#Get 'quit' cmd!\n");
-			quit = true;
-			break;
-		}
-		memset(&stRecvParam, 0, sizeof(VENC_RECV_PIC_PARAM_S));
-		stRecvParam.s32RecvPicNum = 1;
-		s32Ret = RK_MPI_VENC_StartRecvFrame(0, &stRecvParam);
-		if (s32Ret) {
-			printf("RK_MPI_VENC_StartRecvFrame failed!\n");
-			break;
-		}
+		//fgets(cmd, sizeof(cmd), stdin);
+		//printf("#Input cmd:%s\n", cmd);
+		//if (strstr(cmd, "quit")) {
+		//	printf("#Get 'quit' cmd!\n");
+		//	quit = true;
+		//	break;
+		//}
+		//memset(&stRecvParam, 0, sizeof(VENC_RECV_PIC_PARAM_S));
+		//stRecvParam.s32RecvPicNum = 1;
+		//s32Ret = RK_MPI_VENC_StartRecvFrame(0, &stRecvParam);
+		//if (s32Ret) {
+		//	printf("RK_MPI_VENC_StartRecvFrame failed!\n");
+		//	break;
+		//}
 		usleep(30000); // sleep 30 ms.
 	}
-	sleep(1);
+	//sleep(1);
 	pthread_join(main_thread, NULL);
 	s32Ret = RK_MPI_SYS_UnBind(&stSrcChn, &stDestChn);
 	if (s32Ret != RK_SUCCESS) {

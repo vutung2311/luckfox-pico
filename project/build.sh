@@ -1463,10 +1463,48 @@ function __PACKAGE_OEM() {
 	mkdir -p $(dirname $RK_PROJECT_FILE_OEM_SCRIPT)
 	cat >$RK_PROJECT_FILE_OEM_SCRIPT <<EOF
 #!/bin/sh
+
+CFG_FILE="/etc/.appconfig"
+
+start_app () {
+	MODE=$(sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' "$CFG_FILE")
+	case "$MODE" in
+		rkipc)
+			echo "detected rkipc, run RKIPC_Rklunch.sh"
+			sh /usr/local/bin/RKIPC_Rklunch.sh
+			;;
+		uvc)
+			echo "detected uvc_tiny, run UVC_RkLunch.sh"
+			sh /usr/local/bin/UVC_RkLunch.sh
+			;;
+		*)
+			echo "unknown mode: $MODE , ignored"
+			;;
+	esac
+}
+
+stop_app () {
+	MODE=$(sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' "$CFG_FILE")
+	case "$MODE" in
+		rkipc)
+			echo "detected rkipc, run RKIPC_Rklunch.sh"
+			sh /usr/local/bin/RKIPC_Rklunch-stop.sh
+			;;
+		uvc)
+			echo "detected uvc_app_tiny, run UVC_RkLunch.sh"
+			sh /usr/local/bin/UVC_RkLunch-stop.sh
+			;;
+		*)
+			echo "unknown mode: $MODE , ignored"
+			;;
+	esac
+}
+
 [ -f /etc/profile.d/RkEnv.sh ] && source /etc/profile.d/RkEnv.sh
 case \$1 in
 	start)
 		sh /oem/usr/bin/RkLunch.sh
+		start_app
 		;;
 	stop)
 		sh /oem/usr/bin/RkLunch-stop.sh
@@ -2479,7 +2517,6 @@ function __RUN_PRE_BUILD_OEM_SCRIPT() {
 	if [ -f "$tmp_path/$RK_PRE_BUILD_OEM_SCRIPT" ]; then
 		bash -x $tmp_path/$RK_PRE_BUILD_OEM_SCRIPT
 	fi
-
 }
 
 function __RUN_POST_BUILD_USERDATA_SCRIPT() {

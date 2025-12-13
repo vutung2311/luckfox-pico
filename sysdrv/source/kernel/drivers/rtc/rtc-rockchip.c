@@ -773,6 +773,7 @@ static int rockchip_rtc_probe(struct platform_device *pdev)
 		return dev_err_probe(&pdev->dev, ret,
 				     "Failed to write RTC status0\n");
 
+	device_set_wakeup_capable(dev, 1);
 	device_init_wakeup(&pdev->dev, 1);
 
 	rockchip_rtc_read_time(&pdev->dev, &tm_read);

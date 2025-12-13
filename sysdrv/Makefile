@@ -586,6 +586,7 @@ busybox_clean:
 buildroot_menuconfig:
 	@echo -e "$(C_GREEN) ==sysdrv== buildroot memnuconfig   $(C_NORMAL)"
 	$(MAKE) $(BUILDROOT_DEFCONFIG) -C $(BUILDROOT_DIR)/$(BUILDROOT_VER)
+	$(MAKE) oldconfig -C $(BUILDROOT_DIR)/$(BUILDROOT_VER)
 	$(MAKE) menuconfig -C $(BUILDROOT_DIR)/$(BUILDROOT_VER)
 #	$(MAKE) source -C $(BUILDROOT_DIR)/$(BUILDROOT_VER)
 

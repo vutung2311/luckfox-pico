@@ -1844,6 +1844,16 @@ config VIDEO_MIS2031
 	  This is a Video4Linux2 sensor driver for the ImageDesign
 	  MIS2031 camera.
 
+config VIDEO_MIS2032
+	tristate "ImageDesign mis2032 sensor support"
+	depends on I2C && VIDEO_V4L2
+	select MEDIA_CONTROLLER
+	select VIDEO_V4L2_SUBDEV_API
+	select V4L2_FWNODE
+	help
+	  This is a Video4Linux2 sensor driver for the ImageDesign
+	  MIS2032 camera.
+
 config VIDEO_MIS4001
 	tristate "ImageDesign mis4001 sensor support"
 	depends on I2C && VIDEO_V4L2
@@ -1853,6 +1863,16 @@ config VIDEO_MIS4001
 	help
 	  This is a Video4Linux2 sensor driver for the ImageDesign
 	  MIS4001 camera.
+
+config VIDEO_MIS40H1
+	tristate "ImageDesign mis40h1 sensor support"
+	depends on I2C && VIDEO_V4L2
+	select MEDIA_CONTROLLER
+	select VIDEO_V4L2_SUBDEV_API
+	select V4L2_FWNODE
+	help
+	  This is a Video4Linux2 sensor driver for the ImageDesign
+	  MIS40H1 camera.
 
 config VIDEO_MIS5001
 	tristate "ImageDesign mis5001 sensor support"

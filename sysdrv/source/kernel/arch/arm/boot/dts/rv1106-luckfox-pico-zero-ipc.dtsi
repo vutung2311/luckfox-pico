@@ -186,6 +186,34 @@
 				data-lanes = <1 2 3 4>;
 			};
 
+			//sc530ai
+			csi_dphy_input2: endpoint@2 {
+				reg = <2>;
+				remote-endpoint= <&sc530ai_out>;
+				data-lanes = <1 2 3 4>;
+			};
+
+			//sc3336
+			csi_dphy_input3: endpoint@3 {
+				reg = <3>;
+				remote-endpoint= <&sc3336_out>;
+				data-lanes = <1 2>;
+			};
+
+			//sc3336p
+			csi_dphy_input4: endpoint@4 {
+				reg = <4>;
+				remote-endpoint= <&sc3336p_out>;
+				data-lanes = <1 2>;
+			};	
+			
+			//mis2032
+			csi_dphy_input5: endpoint@5 {
+				reg = <5>;
+				remote-endpoint= <&mis2032_out>;
+				data-lanes = <1 2 3 4>;
+			};	
+
 		};
 
 		port@1 {
@@ -239,10 +267,95 @@
 		rockchip,camera-module-facing = "back";
 		rockchip,camera-module-name = "CMK-OT2022-PX1";
 		rockchip,camera-module-lens-name = "IR0147-36IRC-8M-F20";
-		lens-focus = <&cam_ircut0>;
+		lens-focus = <&cam_ircut0>;	
 		port {
 			imx415_out: endpoint {
 				remote-endpoint = <&csi_dphy_input1>;
+				data-lanes = <1 2 3 4>;
+			};
+		};
+	};
+
+	sc530ai: sc530ai@30 {
+		compatible = "smartsens,sc530ai";
+		status = "okay";
+		reg = <0x30>;
+		clocks = <&cru MCLK_REF_MIPI0>;
+		clock-names = "xvclk";
+		reset-gpios = <&gpio3 RK_PC5 GPIO_ACTIVE_HIGH>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&cam_io_1>;
+		rockchip,camera-module-index = <0>;
+		rockchip,camera-module-facing = "back";
+		rockchip,camera-module-name = "CMK-OT2115-PC1";
+		rockchip,camera-module-lens-name = "30IRC-F16";
+		//rockchip,camera-hdr-mode = <5>; 
+		port {
+			sc530ai_out: endpoint {
+				remote-endpoint = <&csi_dphy_input2>;
+				data-lanes = <1 2 3 4>;
+			};
+		};
+	};
+	
+	sc3336: sc3336@30 {
+		compatible = "smartsens,sc3336";
+		status = "okay";
+		reg = <0x30>;
+		clocks = <&cru MCLK_REF_MIPI0>;
+		clock-names = "xvclk";
+		reset-gpios = <&gpio3 RK_PC5 GPIO_ACTIVE_HIGH>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&cam_io_1>;
+		rockchip,camera-module-index = <0>;
+		rockchip,camera-module-facing = "back";
+		rockchip,camera-module-name = "CMK-OT2119-PC1";
+		rockchip,camera-module-lens-name = "30IRC-F16";
+		port {
+			sc3336_out: endpoint {
+				remote-endpoint = <&csi_dphy_input3>;
+				data-lanes = <1 2>;
+			};
+		};
+	};
+
+	sc3336p: sc3336p@30 {
+		compatible = "smartsens,sc3336p";
+		status = "okay";
+		reg = <0x30>;
+		clocks = <&cru MCLK_REF_MIPI0>;
+		clock-names = "xvclk";
+		reset-gpios = <&gpio3 RK_PC5 GPIO_ACTIVE_HIGH>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&cam_io_1>;
+		rockchip,camera-module-index = <0>;
+		rockchip,camera-module-facing = "back";
+		rockchip,camera-module-name = "CMK-OT2119-PC1";
+		rockchip,camera-module-lens-name = "30IRC-F16";
+		port {
+			sc3336p_out: endpoint {
+				remote-endpoint = <&csi_dphy_input4>;
+				data-lanes = <1 2>;
+			};
+		};
+	};
+
+	mis2032: mis2032@31 {
+		compatible = "imagedesign,mis2031";
+		status = "okay";
+		reg = <0x31>;
+		clocks = <&cru MCLK_REF_MIPI0>;
+		clock-names = "xvclk";
+		reset-gpios = <&gpio3 RK_PC5 GPIO_ACTIVE_HIGH>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&cam_io_1>;
+		rockchip,camera-module-index = <0>;
+		rockchip,camera-module-facing = "back";
+		rockchip,camera-module-name = "CMK-OT2115-PC1";
+		rockchip,camera-module-lens-name = "30IRC-F10";
+		port {
+			mis2032_out: endpoint {
+				remote-endpoint = <&csi_dphy_input5>;
 				data-lanes = <1 2 3 4>;
 			};
 		};
