@@ -10,8 +10,10 @@
 
 / {
 	chosen {
-		bootargs = "earlycon=uart8250,mmio32,0xff4c0000 console=ttyFIQ0 root=/dev/mmcblk0p7 rootwait snd_soc_core.prealloc_buffer_size_kbytes=16 coherent_pool=0";
+		bootargs = "earlycon=uart8250,mmio32,0xff4c0000 console=ttyFIQ0 rootwait snd_soc_core.prealloc_buffer_size_kbytes=16 coherent_pool=0";
 	};
+
+	/delete-node/ adc-keys;
 
 	backlight: backlight {
 		status = "okay";
@@ -159,6 +161,19 @@
 			#clock-cells = <0>;
 	};
 
+	vcc_hdmiin: vcc-hdmiin {
+		compatible = "regulator-fixed";
+		regulator-name = "vcc_hdmiin";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		enable-active-high;
+		gpio = <&gpio3 RK_PD2 GPIO_ACTIVE_HIGH>;
+		vin-supply = <&vcc_3v3>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&hdmiin_pwren>;
+		regulator-always-on;
+	};
+
 };
 
 /***************************** audio ********************************/
@@ -230,7 +245,7 @@
 			csi_dphy_input0: endpoint@0 {
 			  reg = <0>;
 			  remote-endpoint = <&tc358743_out>;
-			  data-lanes = <1 2>;
+			  data-lanes = <1 2 3 4>;
 			};
 		};
 
@@ -249,20 +264,18 @@
 
 &i2c4 {
 	status = "okay";
-	clock-frequency = <400000>;
+	clock-frequency = <100000>;
 	pinctrl-names = "default";
-	pinctrl-0 = <&i2c4m2_xfer &tp_rst &tp_irq>;
+	pinctrl-0 = <&i2c4m2_xfer>;
 
 	tc358743: tc358743@f {
 		compatible = "toshiba,tc358743";
 		reg = <0x0f>;
 		clocks = <&cru MCLK_REF_MIPI0>;
-		//clocks = <&hdmi_osc>;
 		clock-names = "refclk";
-		reset-gpios = <&gpio3 RK_PC5 GPIO_ACTIVE_HIGH>;
-		//reset-gpios = <&gpio2 RK_PA3 GPIO_ACTIVE_HIGH>;
+		reset-gpios = <&gpio2 RK_PA3 GPIO_ACTIVE_LOW>;
 		pinctrl-names = "default";
-		pinctrl-0 = <&mipi_refclk_out0>;
+		pinctrl-0 = <&mipi_refclk_out0 &hdmiin_rst>;
 		rockchip,camera-module-index = <0>;
 		rockchip,camera-module-facing = "back";
 		rockchip,camera-module-name = "CMK-OT2119-PC1";
@@ -286,9 +299,8 @@
 
     	interrupt-parent = <&gpio3>;
     	interrupts = <RK_PD1 IRQ_TYPE_EDGE_FALLING>;
-
-    	reset-gpios = <&gpio3 RK_PD2 GPIO_ACTIVE_LOW>;
     	pinctrl-names = "default";
+    	pinctrl-0 = <&tp_irq>;
     };
 };
 
@@ -432,12 +444,27 @@
 		};
 	};
 		
-	touchscreen {
-		tp_rst:tp-rst {
+	i2s0 {
+		i2s0_pins_input: i2s0-pins-input {
+			rockchip,pins =
+				<2 RK_PA1 2 &pcfg_pull_none>,
+				<2 RK_PA0 2 &pcfg_pull_none>,
+				<2 RK_PA5 2 &pcfg_pull_none>;
+		};
+	};
+
+	hdmiin {
+		hdmiin_pwren: hdmiin-pwren {
 			rockchip,pins = <3 RK_PD2 RK_FUNC_GPIO &pcfg_pull_up>;
 		};
 
-		tp_irq:tp-irq {
+		hdmiin_rst: hdmiin-rst {
+			rockchip,pins = <2 RK_PA3 RK_FUNC_GPIO &pcfg_pull_up>;
+		};
+	};
+
+	touchscreen {
+		tp_irq: tp-irq {
 			rockchip,pins = <3 RK_PD1 RK_FUNC_GPIO &pcfg_pull_none>;
 		};
 	};

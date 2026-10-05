@@ -28,7 +28,7 @@
 		simple-audio-card,frame-master = <&dailink0_master>;
 		status = "okay";
 		pinctrl-names = "default";
-		pinctrl-0 = <&i2s0_pins>;
+		pinctrl-0 = <&i2s0_pins_input>;
 		
 		simple-audio-card,cpu {
 			sound-dai = <&i2s0_8ch>;
