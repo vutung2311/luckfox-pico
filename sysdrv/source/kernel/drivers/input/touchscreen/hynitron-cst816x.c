@@ -32,6 +32,7 @@ struct cst816x_priv {
 	struct gpio_desc *reset;
 	struct input_dev *input;
 	struct cst816x_event_map event_map[16];
+	u16 active_gesture_code;
 };
 
 static int cst816x_parse_dt_event_map(struct device *dev,
@@ -163,14 +164,27 @@ static irqreturn_t cst816x_irq_cb(int irq, void *cookie)
 		input_report_abs(priv->input, ABS_X, info.abs_x);
 		input_report_abs(priv->input, ABS_Y, info.abs_y);
 		input_report_key(priv->input, BTN_TOUCH, 1);
+
+		if (info.gesture) {
+			u16 code = priv->event_map[info.gesture & 0x0F].code;
+			if (code) {
+				if (priv->active_gesture_code && priv->active_gesture_code != code)
+					input_report_key(priv->input, priv->active_gesture_code, 0);
+				input_report_key(priv->input, code, 1);
+				priv->active_gesture_code = code;
+			}
+		}
 	} else {
 		input_report_key(priv->input, BTN_TOUCH, 0);
-	}
-
-	if (info.gesture) {
-		u16 code = priv->event_map[info.gesture & 0x0F].code;
-		if (code)
-			input_report_key(priv->input, code, is_down);
+		if (priv->active_gesture_code) {
+			input_report_key(priv->input, priv->active_gesture_code, 0);
+			priv->active_gesture_code = 0;
+		}
+		if (info.gesture) {
+			u16 code = priv->event_map[info.gesture & 0x0F].code;
+			if (code)
+				input_report_key(priv->input, code, 0);
+		}
 	}
 
 	input_sync(priv->input);
